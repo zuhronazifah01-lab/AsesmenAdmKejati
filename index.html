@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Soal CACT Kejaksaan Tinggi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d26;
+    --card: #1e2230;
+    --border: #2a2f42;
+    --accent: #c9a84c;
+    --accent-dim: rgba(201,168,76,0.12);
+    --accent2: #4c7bc9;
+    --text: #e8ecf4;
+    --muted: #7b82a0;
+    --correct: #3db07a;
+    --correct-bg: rgba(61,176,122,0.10);
+    --wrong: #d95f5f;
+    --wrong-bg: rgba(217,95,95,0.10);
+    --radius: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  #header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  #header-left { display: flex; align-items: center; gap: 14px; }
+  #badge {
+    background: var(--accent);
+    color: #0f1117;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+  #title-small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  #sub-small { font-size: 11px; color: var(--muted); }
+
+  /* timer */
+  #timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #timer {
+    font-family: 'Inter', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .05em;
+    min-width: 80px;
+    text-align: center;
+  }
+  #timer.danger { color: var(--wrong); animation: pulse .8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ── HERO ── */
+  #hero {
+    background: linear-gradient(135deg, #1a1d26 0%, #131620 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 40px;
+    text-align: center;
+  }
+  #hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 40px);
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  #hero h1 span { color: var(--accent); }
+  #hero p { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .info-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill strong { color: var(--accent); }
+
+  /* ── PROGRESS BAR ── */
+  #progress-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #progress-bar-outer {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #progress-bar-inner {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width .3s ease;
+    width: 0%;
+  }
+  #progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ── MAIN ── */
+  #main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* cluster heading */
+  .cluster-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 16px;
+  }
+  .cluster-heading:first-child { margin-top: 0; }
+  .cluster-icon {
+    width: 36px; height: 36px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .cluster-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+  .cluster-sub { font-size: 12px; color: var(--muted); }
+
+  /* question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .q-card:hover { border-color: #3d4462; }
+
+  .q-top {
+    padding: 16px 18px 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .q-num {
+    background: var(--accent-dim);
+    border: 1px solid rgba(201,168,76,.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 32px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .q-text { font-size: 14px; line-height: 1.6; color: var(--text); font-weight: 500; }
+
+  .q-options { padding: 4px 18px 14px 62px; display: flex; flex-direction: column; gap: 6px; }
+
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    user-select: none;
+  }
+  .opt-label:hover { background: rgba(255,255,255,.04); border-color: var(--border); }
+  .opt-letter {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 2px;
+  }
+  .opt-text { font-size: 13.5px; line-height: 1.55; }
+
+  input[type=radio] { display: none; }
+
+  /* selected */
+  .opt-label.selected { background: rgba(76,123,201,.12); border-color: rgba(76,123,201,.4); }
+  .opt-label.selected .opt-letter { color: var(--accent2); }
+
+  /* answered state */
+  .answered .opt-label.correct-ans { background: var(--correct-bg); border-color: var(--correct); }
+  .answered .opt-label.correct-ans .opt-letter { color: var(--correct); }
+  .answered .opt-label.wrong-sel { background: var(--wrong-bg); border-color: var(--wrong); }
+  .answered .opt-label.wrong-sel .opt-letter { color: var(--wrong); }
+  .answered .opt-label { pointer-events: none; cursor: default; }
+  .answered .opt-label:hover { background: inherit; border-color: inherit; }
+  .answered .opt-label.correct-ans:hover { background: var(--correct-bg); border-color: var(--correct); }
+  .answered .opt-label.wrong-sel:hover { background: var(--wrong-bg); border-color: var(--wrong); }
+
+  /* explanation */
+  .q-explain {
+    display: none;
+    background: rgba(201,168,76,.06);
+    border-top: 1px solid rgba(201,168,76,.2);
+    padding: 12px 18px 12px 62px;
+  }
+  .q-explain.show { display: block; }
+  .explain-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(201,168,76,.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .explain-text { font-size: 13px; color: #c0c7de; line-height: 1.6; }
+
+  /* SJT table */
+  .sjt-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  .sjt-table th { background: rgba(201,168,76,.12); color: var(--accent); font-weight: 600; padding: 7px 10px; text-align: left; border-bottom: 1px solid rgba(201,168,76,.2); }
+  .sjt-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.04); vertical-align: top; color: #b8bfd6; }
+  .sjt-table tr:last-child td { border-bottom: none; }
+  .score-5 { color: var(--correct); font-weight: 700; }
+  .score-1 { color: var(--wrong); font-weight: 700; }
+
+  /* ── CONTROLS ── */
+  #controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+  }
+
+  .btn {
+    padding: 11px 28px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    letter-spacing: .03em;
+  }
+  .btn-start {
+    background: var(--accent);
+    color: #0f1117;
+    box-shadow: 0 0 20px rgba(201,168,76,.3);
+  }
+  .btn-start:hover { background: #d9b85a; box-shadow: 0 0 28px rgba(201,168,76,.5); }
+  .btn-finish {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+  }
+  .btn-finish:hover { background: var(--accent-dim); }
+  .btn-finish:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-reset {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-reset:hover { border-color: var(--muted); color: var(--text); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+
+  /* ── RESULT BANNER ── */
+  #result-banner {
+    display: none;
+    background: linear-gradient(135deg, var(--card) 0%, #1c2035 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  #result-banner.show { display: block; }
+  #result-banner h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--text); margin-bottom: 6px; }
+  #result-banner p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .score-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .score-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 22px;
+    min-width: 110px;
+  }
+  .score-box .val { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .score-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* disabled overlay when not started */
+  #quiz-disabled-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,17,23,.7);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #quiz-disabled-overlay.hidden { display: none; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    #header { flex-wrap: wrap; gap: 8px; }
+    .q-options { padding-left: 18px; }
+    .q-explain { padding-left: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div id="header-left">
+    <span id="badge">CACT</span>
+    <div>
+      <div id="title-small">Bank Soal Kejaksaan Tinggi</div>
+      <div id="sub-small">Asesmen Kompetensi Administrator</div>
+    </div>
+  </div>
+  <div id="timer-wrap">
+    <div id="timer">25:00</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div id="hero">
+  <h1>Latihan <span>CACT</span> Kejaksaan</h1>
+  <p>Asesmen Kompetensi Administrator · Metode CACT · 75 Soal</p>
+  <div class="info-pills">
+    <div class="pill">⏱ <strong>25 menit</strong></div>
+    <div class="pill">📋 <strong>75 soal</strong></div>
+    <div class="pill">🏛 <strong>5 cluster</strong></div>
+    <div class="pill">📖 Jawaban & pembahasan setelah selesai</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-wrap" style="display:none">
+  <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+  <div id="progress-label">0 / 75</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="result-banner">
+    <h2>Latihan Selesai 🎉</h2>
+    <p>Berikut ringkasan hasil latihan Anda</p>
+    <div class="score-grid">
+      <div class="score-box"><div class="val" id="res-correct">0</div><div class="lbl">Benar</div></div>
+      <div class="score-box"><div class="val" id="res-wrong">0</div><div class="lbl">Salah</div></div>
+      <div class="score-box"><div class="val" id="res-unanswered">0</div><div class="lbl">Belum dijawab</div></div>
+      <div class="score-box"><div class="val" id="res-pct">0%</div><div class="lbl">Skor</div></div>
+    </div>
+  </div>
+  <div id="quiz-container"></div>
+</div>
+
+<!-- CONTROLS -->
+<div id="controls">
+  <button class="btn btn-start" id="btn-start" onclick="startQuiz()">▶ Mulai Ujian</button>
+  <button class="btn btn-finish" id="btn-finish" onclick="finishQuiz()" disabled>✓ Selesai &amp; Lihat Pembahasan</button>
+  <button class="btn btn-reset" id="btn-reset" onclick="resetQuiz()">↺ Ulangi</button>
+</div>
+
+<script>
+const TOTAL_TIME = 25 * 60; // seconds
+
+const data = {
+  clusters: [
+    {
+      id: "C1", icon: "⚖️",
+      title: "Cluster 1: Kompetensi Manajerial & Sosial Kultural",
+      sub: "9 kompetensi · 27 soal",
+      questions: [
+        { n:1, text:"Anda menemukan bahwa rekan kerja senior Anda memalsukan laporan kinerja bulanan untuk menghindari evaluasi negatif. Anda mengetahui hal ini karena secara tidak sengaja melihat dokumen aslinya. Apa yang paling tepat Anda lakukan?", opts:["Diam karena itu bukan urusan Anda dan bisa menimbulkan konflik","Menegur langsung rekan tersebut dan memintanya memperbaiki laporan","Melaporkan kepada atasan melalui jalur pengaduan yang tersedia disertai bukti","Membicarakannya dengan rekan kerja lain untuk meminta pendapat","Menunggu sampai ada audit resmi baru memberikan informasi"], ans:2, explain:"Integritas menuntut keberanian melaporkan pelanggaran melalui jalur resmi, bukan konfrontasi langsung atau pembiaran." },
+        { n:2, text:"Seorang mitra eksternal menawarkan hadiah bernilai tinggi kepada Anda sebagai bentuk \"terima kasih\" atas pelayanan yang telah Anda berikan. Tidak ada unsur permintaan khusus yang menyertai pemberian tersebut. Sikap Anda?", opts:["Menerima karena tidak ada permintaan apapun yang menyertai","Menolak dan menjelaskan bahwa pemberian semacam itu tidak sesuai aturan","Menerima namun melaporkan kepada atasan","Meminta mitra untuk memberikannya dalam bentuk lain yang tidak mencolok","Menolak saat itu, namun menerima jika diberikan di luar jam kerja"], ans:1, explain:"Gratifikasi tetap dilarang terlepas dari ada tidaknya permintaan. Penolakan disertai penjelasan adalah respons berintegritas." },
+        { n:3, text:"Anda ditugaskan menyusun laporan yang hasilnya ternyata tidak menguntungkan bagi program unggulan pimpinan. Pimpinan secara tersirat mengharapkan hasil yang \"lebih positif.\" Apa yang Anda lakukan?", opts:["Menyesuaikan laporan agar sesuai harapan pimpinan demi menjaga hubungan baik","Menyampaikan hasil apa adanya disertai analisis objektif dan rekomendasi perbaikan","Menunda penyerahan laporan sambil mencari data tambahan yang lebih mendukung","Melaporkan tekanan pimpinan kepada unit pengawasan internal","Meminta rekan lain yang mengerjakan laporan agar tanggung jawab terbagi"], ans:1, explain:"Integritas dalam pelaporan berarti menyampaikan fakta secara jujur meski tidak populer, disertai solusi konstruktif." },
+        { n:4, text:"Tim Anda sedang mengerjakan proyek lintas divisi dengan tenggat ketat. Salah satu anggota tim dari divisi lain terus-menerus tidak menyelesaikan tugasnya tepat waktu sehingga menghambat progres keseluruhan. Apa yang paling tepat Anda lakukan?", opts:["Mengerjakan bagian anggota tersebut agar proyek tidak terhambat","Melaporkan langsung kepada pimpinan agar anggota tersebut diganti","Mendiskusikan hambatannya secara personal dan mencari solusi bersama","Mengabaikan keterlambatannya dan menyesuaikan jadwal sendiri","Menyampaikan keluhan kepada sesama anggota tim yang lain"], ans:2, explain:"Kerja sama yang efektif dimulai dari komunikasi langsung dan empati terhadap hambatan rekan, bukan eskalasi prematur." },
+        { n:5, text:"Dalam rapat tim, ide yang Anda usulkan tidak mendapat dukungan mayoritas dan tim memilih pendekatan lain yang menurut Anda kurang optimal. Sikap Anda selanjutnya?", opts:["Tetap pada pendirian dan terus meyakinkan anggota lain di luar rapat","Menerima keputusan tim dan berkontribusi maksimal pada implementasinya","Melaksanakan tugas secara minimal karena ide Anda tidak diakomodasi","Mengusulkan agar keputusan ditunda sampai ada kajian lebih lanjut","Meminta pimpinan memutuskan ulang secara sepihak"], ans:1, explain:"Kerja sama berarti menghormati keputusan kolektif dan tetap berkontribusi penuh meski berbeda pendapat." },
+        { n:6, text:"Anda mengetahui bahwa ada ketegangan antara dua anggota tim yang mulai mengganggu suasana kerja. Keduanya bukan bawahan Anda. Apa yang Anda lakukan?", opts:["Tidak ikut campur karena bukan tanggung jawab Anda","Memihak salah satu yang menurut Anda lebih benar","Menjadi penengah informal dan mendorong keduanya berdialog","Melaporkan langsung ke atasan agar segera ditangani","Membicarakan konflik tersebut ke anggota tim lain"], ans:2, explain:"Inisiatif menjadi penengah tanpa memihak adalah bentuk kerja sama aktif dalam menjaga kohesi tim." },
+        { n:7, text:"Anda diminta mempresentasikan hasil analisis teknis yang kompleks kepada pimpinan yang berlatar belakang non-teknis. Pendekatan terbaik Anda?", opts:["Menyampaikan semua data teknis secara lengkap agar terlihat komprehensif","Menyederhanakan isi dengan analogi dan poin utama yang relevan bagi keputusan pimpinan","Mendelegasikan presentasi kepada rekan yang lebih teknis","Menyerahkan laporan tertulis saja tanpa presentasi lisan","Menanyakan terlebih dahulu seberapa dalam pemahaman teknis pimpinan"], ans:1, explain:"Komunikasi efektif berarti menyesuaikan pesan dengan kebutuhan dan kapasitas audiens, bukan sekadar kelengkapan informasi." },
+        { n:8, text:"Saat menyampaikan instruksi kerja kepada staf, Anda menyadari beberapa di antaranya tampak bingung namun tidak ada yang bertanya. Apa yang Anda lakukan?", opts:["Melanjutkan karena tidak ada pertanyaan berarti sudah dipahami","Mengulang instruksi dengan cara yang sama agar lebih terbiasa","Meminta mereka mengulangi instruksi dengan kata-kata mereka sendiri untuk mengecek pemahaman","Menyerahkan instruksi dalam bentuk tertulis saja","Menanyakan \"ada yang tidak paham?\" dan menunggu respons"], ans:2, explain:"Komunikasi dua arah yang efektif menggunakan teknik teach-back untuk memastikan pesan benar-benar tersampaikan." },
+        { n:9, text:"Anda menerima kritik tajam dari rekan kerja di depan umum mengenai laporan yang Anda buat. Sebagian kritik memang valid, sebagian lagi tidak akurat. Respons Anda?", opts:["Langsung membela diri secara emosional agar tidak terlihat lemah","Diam dan tidak merespons untuk menghindari konflik lebih lanjut","Berterima kasih atas masukan, mengakui yang valid, dan meluruskan yang tidak akurat secara tenang","Membalas kritik dengan mengungkit kelemahan laporan rekan tersebut","Meminta rapat ditunda dan merespons melalui email saja"], ans:2, explain:"Komunikasi asertif berarti merespons kritik secara proporsional: mengakui yang benar, meluruskan yang salah, tanpa defensif berlebihan." },
+        { n:10, text:"Anda mendapat tugas baru yang belum pernah Anda kerjakan sebelumnya dengan tenggat sangat singkat. Apa yang pertama kali Anda lakukan?", opts:["Menolak tugas karena di luar kompetensi Anda","Menerima dan langsung mengerjakan sesuai insting tanpa persiapan","Mengklarifikasi target, mencari referensi cepat, dan membuat rencana kerja mini sebelum memulai","Meminta perpanjangan waktu sebelum mencoba mengerjakan","Mendelegasikan seluruh tugas kepada rekan yang lebih berpengalaman"], ans:2, explain:"Orientasi pada hasil dimulai dari perencanaan cepat dan adaptif, bukan penghindaran atau eksekusi tanpa arah." },
+        { n:11, text:"Di tengah pengerjaan tugas, Anda menemukan metode baru yang lebih efisien namun membutuhkan sedikit penyesuaian dari rencana awal. Apa yang Anda lakukan?", opts:["Mengabaikan metode baru dan tetap pada rencana awal demi konsistensi","Mengganti seluruh pendekatan tanpa koordinasi dengan tim","Mengevaluasi potensi dan risikonya, lalu mengkomunikasikan ke atasan sebelum beralih","Menyelesaikan tugas dengan metode lama dulu, baru mengusulkan metode baru untuk proyek berikutnya","Meminta izin tertulis dari semua pihak sebelum mengubah apapun"], ans:2, explain:"Fleksibilitas dalam metode harus disertai komunikasi dan pertimbangan risiko, bukan unilateral." },
+        { n:12, text:"Target kinerja triwulan Anda hampir tercapai, tetapi masih ada gap kecil di minggu terakhir. Kondisi tim sedang cukup lelah. Sikap Anda?", opts:["Menyerah pada gap tersebut karena sudah dekat target","Memaksa tim lembur tanpa mempertimbangkan kondisi mereka","Mendiskusikan dengan tim cara efisien menutup gap tanpa membebani berlebihan","Merevisi target agar terlihat tercapai dalam laporan","Melaporkan kepada atasan bahwa target tidak realistis"], ans:2, explain:"Orientasi pada hasil yang sehat mempertimbangkan keberlanjutan tim, bukan sekadar angka jangka pendek." },
+        { n:13, text:"Seorang warga datang dengan keluhan yang tidak termasuk dalam wewenang unit Anda. Ia tampak frustrasi dan sudah berkeliling ke beberapa loket. Apa yang Anda lakukan?", opts:["Memberitahu bahwa itu bukan urusan unit Anda dan mempersilakan pergi","Membantu mengarahkan secara spesifik ke unit yang tepat disertai penjelasan prosedurnya","Menerima keluhan dan menjanjikan akan ditindaklanjuti meski di luar wewenang","Menyarankan warga untuk datang kembali dengan surat resmi","Mengisi formulir pengaduan atas nama warga tanpa koordinasi lebih lanjut"], ans:1, explain:"Pelayanan publik yang baik berarti memastikan warga mendapat solusi nyata, termasuk rujukan yang tepat dan informatif." },
+        { n:14, text:"Antrian pelayanan sangat panjang sementara sistem online sedang down. Banyak warga yang sudah menunggu lama mulai tidak sabar. Apa yang paling tepat Anda lakukan?", opts:["Meminta semua warga pulang dan kembali besok","Terus melayani secara manual sambil menginformasikan kondisi secara transparan kepada yang menunggu","Hanya melayani warga yang memiliki keperluan mendesak","Menunggu sistem kembali normal sebelum melayani siapapun","Meminta bantuan atasan untuk menutup layanan hari ini"], ans:1, explain:"Pelayanan publik berorientasi pada kesinambungan layanan dan transparansi, bukan penghentian saat ada hambatan teknis." },
+        { n:15, text:"Anda menerima masukan dari warga bahwa prosedur di unit Anda terlalu berbelit dan membingungkan. Respons Anda?", opts:["Menjelaskan bahwa prosedur sudah sesuai aturan yang berlaku","Mencatat masukan, menganalisis titik yang membingungkan, dan mengusulkan penyederhanaan kepada atasan","Meminta warga memahami prosedur dengan lebih teliti","Menyalahkan regulasi pusat yang tidak bisa diubah di level unit","Mengabaikan karena masukan dari warga bersifat subjektif"], ans:1, explain:"Pelayanan publik yang berkualitas bersifat responsif terhadap feedback dan berorientasi pada perbaikan berkelanjutan." },
+        { n:16, text:"Anda menyadari ada gap kompetensi pada diri Anda yang relevan dengan tugas ke depan. Anggaran pelatihan sedang terbatas. Apa yang Anda lakukan?", opts:["Menunggu sampai ada pelatihan resmi yang dibiayai kantor","Mencari sumber belajar mandiri seperti literatur, webinar gratis, atau mentoring dari rekan senior","Mengajukan pengunduran diri dari tugas tersebut","Mengerjakan tugas seadanya sambil berharap tidak ada evaluasi ketat","Meminta atasan mendelegasikan tugas ke orang lain yang lebih kompeten"], ans:1, explain:"Pengembangan diri yang proaktif tidak bergantung pada fasilitas institusi; inisiatif mandiri adalah tanda profesionalisme." },
+        { n:17, text:"Staf yang Anda bimbing membuat kesalahan teknis yang berdampak kecil namun berulang. Pendekatan Anda?", opts:["Langsung melaporkan ke atasan agar ada tindakan disiplin","Mengerjakan ulang pekerjaannya tanpa memberitahu agar tidak mempermalukan","Mendiskusikan pola kesalahan, mencari akar masalahnya, dan menyusun rencana perbaikan bersama","Memberi peringatan keras agar efek jera","Membiarkan karena dampaknya kecil dan akan belajar sendiri seiring waktu"], ans:2, explain:"Pengembangan orang lain yang efektif bersifat diagnostik dan kolaboratif, bukan punitif atau pasif." },
+        { n:18, text:"Anda diminta memberikan penilaian kinerja staf yang secara personal dekat dengan Anda. Kinerjanya memang di bawah rata-rata. Apa yang Anda lakukan?", opts:["Memberikan nilai tinggi untuk menjaga hubungan personal","Memberikan penilaian objektif sesuai data kinerja, disertai catatan pengembangan yang spesifik","Meminta orang lain yang melakukan penilaian untuk menghindari bias","Memberikan nilai rata-rata sebagai kompromi","Menunda penilaian sampai kinerjanya membaik"], ans:1, explain:"Penilaian yang jujur dan konstruktif adalah bentuk pengembangan nyata, lebih berharga daripada penilaian yang menyenangkan." },
+        { n:19, text:"Institusi Anda menerapkan sistem kerja baru yang mengharuskan semua pegawai beralih ke platform digital dalam waktu singkat. Banyak rekan yang mengeluh kesulitan. Sikap Anda?", opts:["Ikut mengeluh dan mendukung penolakan informal terhadap kebijakan","Mempelajari sistem baru lebih awal dan membantu rekan yang kesulitan beradaptasi","Menunggu instruksi teknis lengkap sebelum mulai mempelajari sistem","Meminta pengecualian karena beban kerja sedang tinggi","Menggunakan sistem lama selama belum ada sanksi resmi"], ans:1, explain:"Agen perubahan yang adaptif tidak hanya menerima perubahan untuk diri sendiri, tetapi juga memfasilitasi transisi rekan lain." },
+        { n:20, text:"Kebijakan baru dari pimpinan menurut Anda kurang efektif berdasarkan pengalaman lapangan Anda. Apa yang Anda lakukan?", opts:["Tidak melaksanakan kebijakan sambil menunggu revisi","Melaksanakan kebijakan sambil mendokumentasikan temuan lapangan dan menyampaikannya melalui jalur resmi","Mempengaruhi rekan kerja untuk bersama-sama memprotes kebijakan","Melaksanakan sepenuhnya tanpa memberikan masukan apapun","Langsung memodifikasi kebijakan sesuai penilaian sendiri"], ans:1, explain:"Mengelola perubahan secara profesional berarti tetap taat pada kebijakan sambil menyumbangkan masukan konstruktif melalui mekanisme yang tepat." },
+        { n:21, text:"Tim Anda mengalami perubahan susunan kepemimpinan yang cukup mendadak. Suasana tim menjadi tidak stabil. Peran Anda?", opts:["Mengambil jarak dan menunggu situasi stabil dengan sendirinya","Menjadi stabilisator informal: menjaga fokus tim pada tugas dan mengurangi spekulasi negatif","Memimpin diskusi informal tentang ketidakpuasan tim","Langsung mencari informasi internal tentang alasan perubahan untuk disebarkan ke tim","Meminta pimpinan baru segera mengadakan rapat klarifikasi"], ans:1, explain:"Mengelola perubahan di level tim berarti menjaga stabilitas emosional kolektif dan mempertahankan produktivitas di tengah ketidakpastian." },
+        { n:22, text:"Anda harus membuat keputusan penting dalam waktu sangat singkat dengan informasi yang tidak lengkap. Pendekatan Anda?", opts:["Menunda keputusan sampai semua informasi tersedia","Memutuskan berdasarkan informasi terbaik yang ada, dengan mendokumentasikan asumsi dan rencana mitigasi","Mendelegasikan keputusan kepada atasan agar tidak menanggung risiko","Mengambil keputusan yang paling aman meski hasilnya suboptimal","Memutuskan berdasarkan intuisi tanpa dokumentasi apapun"], ans:1, explain:"Keputusan yang baik di bawah ketidakpastian mengandalkan informasi terbaik yang tersedia disertai manajemen risiko yang sadar." },
+        { n:23, text:"Dua opsi kebijakan sama-sama memiliki keunggulan dan risiko yang berbeda. Pimpinan meminta rekomendasi Anda. Apa yang Anda lakukan?", opts:["Memilih opsi yang paling disukai pimpinan berdasarkan pengamatan Anda","Menyajikan analisis komparatif objektif kedua opsi beserta rekomendasinya disertai alasan","Menyerahkan keputusan sepenuhnya kepada pimpinan tanpa rekomendasi","Memilih opsi dengan risiko terendah tanpa mempertimbangkan hasil","Meminta konsultasi eksternal sebelum memberikan rekomendasi apapun"], ans:1, explain:"Pengambilan keputusan berbasis data berarti memberikan analisis yang jujur dan berani merekomendasikan pilihan terbaik secara profesional." },
+        { n:24, text:"Setelah keputusan diambil dan diimplementasikan, hasilnya tidak sesuai harapan. Respons Anda?", opts:["Menyalahkan faktor eksternal yang di luar kendali","Melakukan evaluasi, mengidentifikasi faktor penyebab, dan mengusulkan koreksi","Mempertahankan keputusan agar tidak terlihat tidak konsisten","Menyerahkan tanggung jawab evaluasi kepada tim lain","Menunggu arahan atasan sebelum mengambil langkah apapun"], ans:1, explain:"Pengambilan keputusan yang baik tidak berhenti pada eksekusi; evaluasi dan koreksi adalah bagian integral dari siklus keputusan." },
+        { n:25, text:"Dalam tim Anda terdapat anggota dari latar belakang daerah dan agama yang berbeda. Salah satu anggota membuat komentar yang berpotensi menyinggung kelompok tertentu, meski tampaknya tidak disengaja. Sikap Anda?", opts:["Diam karena tidak ingin dianggap terlalu sensitif","Menegur secara pribadi dengan menjelaskan dampak komentar tersebut secara konstruktif","Langsung melaporkan ke atasan sebagai pelanggaran","Membalas komentar tersebut di depan umum","Membicarakannya dengan anggota yang merasa tersinggung saja"], ans:1, explain:"Perekat bangsa di lingkup kerja berarti menjaga sensitivitas budaya secara proaktif dengan cara yang tidak mempermalukan." },
+        { n:26, text:"Anda ditugaskan ke daerah baru dengan budaya kerja yang sangat berbeda dari kebiasaan Anda. Adaptasi Anda?", opts:["Mempertahankan cara kerja lama karena terbukti efektif","Mempelajari konteks lokal, mengidentifikasi nilai yang kompatibel, dan beradaptasi tanpa kehilangan standar profesional","Menghindari interaksi sosial agar tidak salah langkah secara budaya","Meminta dipindahkan ke daerah yang lebih familiar","Mengikuti semua kebiasaan lokal tanpa filter termasuk yang tidak profesional"], ans:1, explain:"Perekat bangsa mensyaratkan kemampuan adaptasi lintas budaya yang cerdas: menghormati keragaman tanpa mengorbankan standar kerja." },
+        { n:27, text:"Ada isu SARA yang berkembang di lingkungan kerja Anda, dipicu oleh konten media sosial yang viral. Beberapa rekan mulai terpengaruh. Peran Anda?", opts:["Ikut menyebarkan konten tersebut dengan komentar pribadi","Menjadi penyeimbang dengan menyebarkan informasi yang akurat dan meredam polarisasi di lingkungan kerja","Melarang semua diskusi tentang topik tersebut di kantor","Melaporkan semua rekan yang menyebarkan konten ke atasan","Tidak terlibat sama sekali agar tidak terseret isu"], ans:1, explain:"Perekat bangsa di era digital berarti aktif menjadi agen moderasi dan literasi informasi, bukan pasif atau ikut terpolarisasi." },
+      ]
+    },
+    {
+      id: "C2", icon: "🧠",
+      title: "Cluster 2: Potensi Emerging Skill",
+      sub: "Berpikir, Manajerial, Psikologis, Pengelolaan Diri, TIK · 15 soal",
+      questions: [
+        { n:28, text:"Perhatikan pola berikut: 2, 6, 12, 20, 30, ...\nAngka berikutnya adalah?", opts:["40","42","44","45","48"], ans:1, explain:"Pola selisih bertambah 2 tiap suku (+4, +6, +8, +10, +12). Sehingga: 30 + 12 = 42." },
+        { n:29, text:"Semua pegawai yang lulus pelatihan mendapat sertifikat. Budi mendapat sertifikat. Kesimpulan yang paling tepat adalah?", opts:["Budi pasti lulus pelatihan","Budi mungkin lulus pelatihan","Budi tidak mengikuti pelatihan","Semua yang bersertifikat mengikuti pelatihan","Budi adalah pegawai terbaik"], ans:1, explain:"Premis hanya menyatakan arah satu sisi (lulus → sertifikat), tidak berlaku sebaliknya. Budi bisa mendapat sertifikat dari jalur lain." },
+        { n:30, text:"Sebuah unit mengalami penurunan produktivitas selama 3 bulan berturut-turut. Data menunjukkan: tingkat kehadiran normal, beban kerja meningkat 30%, dan 2 staf senior baru saja resign. Analisis paling logis?", opts:["Pegawai yang tersisa malas bekerja","Beban kerja berlebih tanpa kapasitas yang memadai menjadi faktor utama penurunan","Sistem reward perlu ditinjau ulang","Pimpinan unit tidak kompeten","Budaya kerja unit perlu dirombak total"], ans:1, explain:"Data yang tersedia (beban naik + kapasitas berkurang akibat resign) secara langsung mendukung kesimpulan ini." },
+        { n:31, text:"Jika A > B, B > C, dan C > D, maka pernyataan mana yang PASTI benar?", opts:["D > A","A > D","B > D hanya jika A > C","C = B","A = D"], ans:1, explain:"Dari rantai transitif: A > B > C > D, maka A > D adalah pasti benar." },
+        { n:32, text:"Dalam analisis masalah, pendekatan root cause analysis paling tepat digunakan ketika?", opts:["Masalah bersifat sederhana dan solusinya sudah jelas","Masalah berulang dan solusi sementara tidak menyelesaikan inti persoalan","Waktu tersedia sangat terbatas dan keputusan harus segera diambil","Masalah berasal dari faktor eksternal yang tidak bisa dikendalikan","Pimpinan meminta laporan cepat tanpa analisis mendalam"], ans:1, explain:"RCA dirancang untuk masalah berulang di mana penanganan gejala tidak cukup - harus menyentuh akar penyebab." },
+        { n:33, text:"Anda memimpin tim dengan 5 anggota dan 3 proyek yang berjalan bersamaan. Dua anggota terbaik Anda meminta cuti bersamaan di minggu kritis. Apa yang paling tepat Anda lakukan?", opts:["Menolak kedua cuti tanpa diskusi","Menyetujui keduanya dan berharap proyek tetap berjalan","Mendiskusikan urgensi masing-masing, mencari kompromi jadwal, dan melakukan redistribusi tugas","Menolak salah satu secara acak","Menunda semua proyek selama periode cuti"], ans:2, explain:"Manajer yang efektif menyeimbangkan kebutuhan individu dan kebutuhan organisasi melalui negosiasi berbasis data, bukan keputusan sepihak." },
+        { n:34, text:"Staf Anda mengusulkan inovasi proses yang berpotensi menghemat waktu 20%, namun memerlukan investasi pelatihan awal. Sikap Anda sebagai manajer?", opts:["Menolak karena pelatihan membutuhkan biaya","Menyetujui langsung tanpa kajian lebih lanjut","Mengevaluasi proposal secara objektif, menghitung cost-benefit, lalu memutuskan berdasarkan data","Meminta staf membuktikan sendiri tanpa dukungan apapun","Meneruskan proposal ke atasan tanpa pendapat pribadi"], ans:2, explain:"Pengambilan keputusan manajerial yang baik berbasis analisis, bukan penolakan refleks atau persetujuan tanpa kajian." },
+        { n:35, text:"Tim Anda melewati deadline karena koordinasi yang buruk antar sub-tim. Sebagai manajer, langkah pertama Anda adalah?", opts:["Mencari siapa yang paling bertanggung jawab atas kegagalan","Melaporkan ke atasan bahwa ada masalah koordinasi","Mengidentifikasi titik breakdown koordinasi dan memperbaiki mekanisme untuk ke depan","Memberikan sanksi kepada seluruh tim","Meminta maaf kepada stakeholder dan menjanjikan tidak akan terulang"], ans:2, explain:"Respons manajerial yang matang berfokus pada perbaikan sistem, bukan pencarian kambing hitam." },
+        { n:36, text:"Anda baru saja menerima kritik keras dari atasan di depan rekan kerja atas kesalahan yang sebagian bukan tanggung jawab Anda. Reaksi internal yang paling produktif adalah?", opts:["Memendam kemarahan dan bekerja dalam diam","Langsung memprotes di tempat dengan nada defensif","Mengelola emosi saat itu, lalu meminta waktu bicara dengan atasan secara pribadi untuk klarifikasi","Meminta dukungan emosional dari rekan kerja di kantor","Mengajukan keluhan formal segera setelah kejadian"], ans:2, explain:"Regulasi emosi yang sehat berarti tidak reaktif di tempat, namun tetap asertif melalui jalur yang tepat setelahnya." },
+        { n:37, text:"Pekerjaan Anda sedang sangat padat dan Anda mulai merasa tanda-tanda kelelahan (burnout). Apa yang paling tepat Anda lakukan?", opts:["Terus bekerja keras karena itu bukti profesionalisme","Mengambil cuti panjang tanpa koordinasi","Mengenali tanda-tanda lebih awal, mengkomunikasikan beban kerja ke atasan, dan menerapkan manajemen energi secara sadar","Memindahkan semua tugas ke rekan kerja","Bekerja lebih lambat tanpa memberi tahu atasan"], ans:2, explain:"Kesadaran diri psikologis (self-awareness) yang tinggi justru mencegah burnout melalui tindakan proaktif dan komunikasi terbuka." },
+        { n:38, text:"Anda menghadapi situasi yang sangat ambigu - tidak jelas apa yang diharapkan dari Anda dan siapa yang bertanggung jawab. Respons psikologis yang paling adaptif?", opts:["Menunggu sampai ada kejelasan total sebelum bertindak","Bertindak sepihak berdasarkan asumsi sendiri","Mengklarifikasi ekspektasi secara aktif sambil mengambil tindakan minimal yang aman untuk sementara","Mengabaikan situasi karena bukan tugas yang jelas","Menyerahkan seluruh tanggung jawab ke atasan"], ans:2, explain:"Toleransi terhadap ambiguitas yang sehat berarti tetap bergerak secara adaptif sambil aktif mencari kejelasan." },
+        { n:39, text:"Anda memiliki 5 tugas dengan urgensi dan kepentingan yang berbeda-beda. Cara terbaik memprioritaskannya?", opts:["Mengerjakan yang paling mudah dulu agar cepat selesai","Mengerjakan urut dari yang masuk pertama","Memetakan berdasarkan urgensi dan kepentingan, lalu mendahulukan yang penting-mendesak","Mendelegasikan semua yang bisa didelegasikan tanpa analisis","Menyelesaikan yang disukai terlebih dahulu"], ans:2, explain:"Eisenhower Matrix: penting + mendesak adalah prioritas utama. Manajemen waktu efektif berbasis nilai, bukan urutan atau preferensi." },
+        { n:40, text:"Anda sering merasa tidak produktif meski jam kerja penuh. Evaluasi diri yang paling tepat pertama kali dilakukan adalah?", opts:["Menambah jam kerja agar output meningkat","Menganalisis bagaimana waktu digunakan selama ini - apakah aktivitas selaras dengan prioritas tugas utama","Meminta atasan mengurangi beban kerja","Mengikuti pelatihan manajemen waktu segera","Mengurangi waktu istirahat agar lebih banyak yang dikerjakan"], ans:1, explain:"Diagnosis sebelum solusi. Tidak produktif bisa berasal dari misalokasi waktu, bukan kurangnya jam kerja." },
+        { n:41, text:"Anda menerima email dari alamat yang tampak resmi meminta Anda mengklik tautan untuk memperbarui data login sistem kepegawaian. Apa yang Anda lakukan?", opts:["Mengklik tautan karena email tampak resmi","Memverifikasi keaslian email melalui saluran resmi sebelum mengambil tindakan apapun","Memforward ke seluruh rekan kerja untuk konfirmasi","Membalas email meminta konfirmasi tambahan","Mengklik tautan dan melihat apakah situsnya terlihat resmi"], ans:1, explain:"Ini skenario klasik phishing. Verifikasi melalui saluran terpisah adalah respons keamanan digital yang benar." },
+        { n:42, text:"Sistem informasi manajemen baru akan diterapkan di unit Anda. Sebagian besar staf belum familiar. Pendekatan adopsi teknologi yang paling efektif?", opts:["Langsung beralih penuh dan biarkan staf belajar sendiri","Menolak sistem baru karena sistem lama masih berjalan","Menyusun rencana transisi bertahap dengan pelatihan, pendampingan, dan evaluasi berkala","Menugaskan satu orang untuk mengoperasikan seluruh sistem baru","Menunggu sistem diuji unit lain dulu sebelum mengadopsi"], ans:2, explain:"Adopsi teknologi yang berhasil membutuhkan change management yang terstruktur, bukan revolusi mendadak atau penolakan." },
+      ]
+    },
+    {
+      id: "C3", icon: "💻",
+      title: "Cluster 3: Literasi Digital",
+      sub: "Digital Skills, Culture, Ethics, Safety · 8 soal",
+      questions: [
+        { n:43, text:"Anda diminta membuat laporan analisis data dari spreadsheet besar. Fitur mana yang paling efisien digunakan?", opts:["Menyalin data manual ke dokumen Word","Menggunakan pivot table dan visualisasi chart untuk meringkas data","Mencetak seluruh spreadsheet dan merangkum secara manual","Meminta staf IT mengerjakan seluruh analisis","Menggunakan kalkulator untuk menjumlah data satu per satu"], ans:1, explain:"Pivot table adalah fitur dasar spreadsheet untuk agregasi data besar secara efisien." },
+        { n:44, text:"File presentasi Anda berukuran sangat besar sehingga sulit dikirim via email. Solusi paling tepat?", opts:["Memotong sebagian slide agar ukuran mengecil","Mengompres file atau menggunakan layanan berbagi file berbasis cloud","Mencetak dan mengantar fisik","Meminta penerima datang langsung melihat presentasi","Menggunakan flash drive tanpa backup"], ans:1, explain:"Kompresi file atau cloud sharing adalah solusi standar untuk pengiriman file berukuran besar." },
+        { n:45, text:"Rekan Anda memposting foto rapat internal di media sosial pribadinya tanpa menyamarkan dokumen yang ada di meja. Respons Anda?", opts:["Memberi like karena terlihat profesional","Mengingatkan secara personal bahwa konten rapat bisa mengandung informasi yang tidak boleh dipublikasikan","Langsung melaporkan ke atasan sebagai pelanggaran berat","Mengabaikan karena itu akun pribadi rekan","Memposting foto serupa di akun Anda sendiri"], ans:1, explain:"Budaya digital yang sehat berarti saling mengingatkan tentang batas antara ruang pribadi dan kerahasiaan institusional." },
+        { n:46, text:"Instansi Anda mendorong penggunaan media sosial resmi untuk komunikasi publik. Prinsip utama yang harus dijaga?", opts:["Memposting sesering mungkin agar terlihat aktif","Memastikan konten akurat, relevan, dan tidak menyinggung kelompok manapun","Menyalin konten viral yang relevan tanpa verifikasi","Merespons semua komentar negatif dengan pembelaan institusi","Membagikan informasi internal agar publik merasa dilibatkan"], ans:1, explain:"Komunikasi digital institusional harus menjaga akurasi, relevansi, dan sensitivitas - bukan sekadar frekuensi posting." },
+        { n:47, text:"Anda menemukan data pribadi warga dalam file kantor yang tidak terenkripsi dan bisa diakses banyak pihak. Apa yang Anda lakukan?", opts:["Mengabaikan karena bukan tanggung jawab Anda","Melaporkan ke unit IT atau pengelola sistem untuk segera diamankan","Mengunduh data tersebut sebagai backup pribadi","Memberitahu rekan kerja tentang keberadaan data tersebut","Menghapus file tersebut sendiri agar tidak disalahgunakan"], ans:1, explain:"Etika digital mensyaratkan perlindungan data pribadi; melaporkan ke pihak berwenang internal adalah tindakan yang tepat." },
+        { n:48, text:"Anda menemukan konten hoaks yang menyudutkan instansi Anda beredar luas di media sosial. Respons yang paling etis dan efektif?", opts:["Menyebarkan konter-narasi pribadi sebagai respons emosional","Melaporkan konten tersebut ke platform dan berkoordinasi dengan unit humas untuk respons resmi","Mengabaikan karena memperkuat visibilitas konten","Membalas komentar satu per satu menggunakan akun pribadi","Meminta semua pegawai menyebarkan klarifikasi secara serentak"], ans:1, explain:"Respons terhadap disinformasi harus terkoordinasi dan melalui mekanisme resmi, bukan reaksi individual yang tidak terkontrol." },
+        { n:49, text:"Password akun sistem kepegawaian Anda sudah tidak diganti selama 2 tahun. Praktik keamanan digital terbaik yang harus Anda lakukan?", opts:["Membiarkan saja selama belum ada indikasi peretasan","Mengganti password secara berkala dengan kombinasi yang kuat dan unik","Menggunakan password yang mudah diingat meski sederhana","Menyimpan password di sticky note di meja kerja agar tidak lupa","Berbagi password dengan rekan terpercaya sebagai backup"], ans:1, explain:"Rotasi password berkala dengan kompleksitas memadai adalah standar dasar keamanan akun digital." },
+        { n:50, text:"Anda bekerja dari lokasi publik menggunakan WiFi gratis dan perlu mengakses sistem internal kantor. Tindakan paling aman?", opts:["Langsung login menggunakan WiFi publik tersebut","Menggunakan VPN resmi kantor sebelum mengakses sistem internal","Menunggu sampai kembali ke kantor untuk mengakses sistem","Menggunakan browser mode incognito saja sebagai pengamanan","Meminta rekan di kantor mengakses dan mengirimkan datanya via chat"], ans:1, explain:"VPN mengenkripsi koneksi dan melindungi data dari intersepsi di jaringan publik yang tidak aman." },
+      ]
+    },
+    {
+      id: "C4", icon: "🏛️",
+      title: "Cluster 4: Kompetensi Teknis Bidang Kejaksaan",
+      sub: "9 bidang teknis kejaksaan · 23 soal",
+      questions: [
+        { n:51, text:"Berdasarkan KUHAP, batas waktu penahanan oleh Penuntut Umum pada tahap penuntutan adalah?", opts:["10 hari dan dapat diperpanjang 30 hari","20 hari dan dapat diperpanjang 30 hari","20 hari dan dapat diperpanjang 20 hari","30 hari dan dapat diperpanjang 20 hari","15 hari dan dapat diperpanjang 15 hari"], ans:1, explain:"Pasal 25 KUHAP: penahanan oleh penuntut umum paling lama 20 hari, dapat diperpanjang 30 hari oleh Ketua Pengadilan Negeri." },
+        { n:52, text:"Asas dominus litis dalam hukum acara pidana Indonesia berarti?", opts:["Hakim mengendalikan jalannya persidangan","Penuntut Umum mengendalikan proses penuntutan","Penyidik menentukan layak tidaknya suatu perkara","Terdakwa berhak menentukan jalannya pembelaan","Pengadilan memiliki kewenangan penuh atas dakwaan"], ans:1, explain:"Dominus litis menempatkan Penuntut Umum sebagai pengendali perkara pidana - menentukan apakah perkara dilanjutkan ke pengadilan atau tidak (P21, SP3, deponering)." },
+        { n:53, text:"Surat dakwaan yang tidak memenuhi syarat materiil dapat mengakibatkan?", opts:["Perkara dikembalikan ke penyidik","Dakwaan dinyatakan batal demi hukum","Terdakwa langsung dibebaskan","Sidang ditunda sampai dakwaan diperbaiki","Penuntut Umum dikenai sanksi administratif"], ans:1, explain:"Pasal 143 ayat (3) KUHAP: surat dakwaan yang tidak memenuhi syarat materiil (uraian cermat, jelas, lengkap) batal demi hukum." },
+        { n:54, text:"Dalam hal Penuntut Umum menerima berkas perkara dari penyidik dan dinilai belum lengkap, tindakan yang dilakukan adalah?", opts:["Menerbitkan Surat Perintah Penghentian Penyidikan (SP3)","Mengembalikan berkas dengan petunjuk melalui P-19","Langsung melimpahkan ke pengadilan","Menerbitkan surat dakwaan dengan data yang ada","Menyerahkan ke jaksa lain untuk dinilai ulang"], ans:1, explain:"P-19 adalah formulir pengembalian berkas perkara kepada penyidik disertai petunjuk kelengkapan yang diperlukan (prapenuntutan)." },
+        { n:55, text:"Kewenangan Kejaksaan dalam penanganan tindak pidana korupsi diatur dalam?", opts:["UU No. 16 Tahun 2004 saja","UU No. 31 Tahun 1999 jo. UU No. 20 Tahun 2001 dan UU No. 16 Tahun 2004","UU No. 8 Tahun 1981","Perpres No. 38 Tahun 2010","UU No. 30 Tahun 2002"], ans:1, explain:"Kewenangan Kejaksaan menangani tipikor bersumber dari UU Tipikor (31/1999 jo 20/2001) dan UU Kejaksaan (16/2004). KPK diatur UU 30/2002 - berbeda institusi." },
+        { n:56, text:"Unsur utama yang membedakan tindak pidana korupsi dari penyalahgunaan wewenang biasa adalah?", opts:["Pelakunya harus pejabat negara","Adanya kerugian keuangan negara atau keuntungan diri sendiri/orang lain/korporasi secara melawan hukum","Nilai kerugian harus di atas Rp100 juta","Harus ada unsur suap dari pihak swasta","Tindakan dilakukan secara terorganisir"], ans:1, explain:"Pasal 2 dan 3 UU Tipikor: unsur esensialnya adalah perbuatan melawan hukum yang mengakibatkan kerugian keuangan negara atau menguntungkan pihak tertentu." },
+        { n:57, text:"Dalam penanganan perkara narkotika, Kejaksaan berwenang melakukan penuntutan berdasarkan?", opts:["UU No. 5 Tahun 1997","UU No. 35 Tahun 2009 tentang Narkotika","UU No. 22 Tahun 1997","KUHP Pasal 368","Perpres No. 83 Tahun 2007"], ans:1, explain:"UU No. 35 Tahun 2009 adalah regulasi narkotika yang berlaku saat ini, menggantikan UU No. 22 Tahun 1997." },
+        { n:58, text:"Pengadilan yang berwenang mengadili perkara pidana militer tingkat pertama adalah?", opts:["Pengadilan Negeri","Pengadilan Militer","Pengadilan Tinggi Militer","Mahkamah Agung","Pengadilan Tata Usaha Militer"], ans:1, explain:"UU No. 31 Tahun 1997 tentang Peradilan Militer: Pengadilan Militer adalah pengadilan tingkat pertama untuk perkara pidana yang terdakwanya prajurit berpangkat Kapten ke bawah." },
+        { n:59, text:"Oditurat Militer dalam sistem peradilan militer Indonesia memiliki fungsi yang setara dengan?", opts:["Kepolisian Militer","Kejaksaan dalam peradilan umum","Hakim Militer","Mahkamah Militer","Badan Pengawas Militer"], ans:1, explain:"Oditurat Militer menjalankan fungsi penuntutan dalam peradilan militer - setara dengan fungsi Kejaksaan dalam peradilan umum." },
+        { n:60, text:"Apabila perkara pidana melibatkan terdakwa sipil dan militer secara bersamaan (koneksitas), maka?", opts:["Diadili di Pengadilan Negeri saja","Diadili di Pengadilan Militer saja","Diperiksa titik berat kerugiannya - jika lebih merugikan negara/militer maka ke Peradilan Militer, jika lebih merugikan masyarakat umum maka ke Peradilan Umum","Selalu diadili di Pengadilan Tinggi","Diserahkan sepenuhkan kepada Jaksa Agung"], ans:2, explain:"Pasal 89-94 KUHAP mengatur perkara koneksitas: titik berat kerugian menentukan forum peradilan yang berwenang." },
+        { n:61, text:"Dalam bidang perdata, Kejaksaan dapat bertindak sebagai?", opts:["Hakim perdamaian","Pengacara negara - mewakili pemerintah/negara dalam perkara perdata","Mediator wajib sebelum sidang","Pihak penggugat atas nama warga negara","Arbiter dalam sengketa bisnis negara"], ans:1, explain:"Pasal 30 ayat (2) UU No. 16 Tahun 2004: Kejaksaan mewakili negara/pemerintah dalam perkara perdata dan TUN sebagai Jaksa Pengacara Negara (JPN)." },
+        { n:62, text:"Jaksa Pengacara Negara (JPN) dapat memberikan bantuan hukum kepada instansi pemerintah berdasarkan?", opts:["Permintaan instansi yang bersangkutan dan persetujuan Jaksa Agung","Inisiatif Kejaksaan tanpa perlu diminta","Putusan pengadilan TUN","Rekomendasi BPK","Instruksi Presiden"], ans:0, explain:"Bantuan hukum JPN bersifat permintaan (request-based) dari instansi pemerintah yang bersangkutan." },
+        { n:63, text:"Gugatan ke Pengadilan Tata Usaha Negara (PTUN) pada prinsipnya ditujukan terhadap?", opts:["Perbuatan melawan hukum oleh pejabat perdata","Keputusan Tata Usaha Negara (KTUN) yang merugikan seseorang atau badan hukum perdata","Semua tindakan aparatur negara","Kebijakan umum pemerintah yang bersifat abstrak","Peraturan perundang-undangan yang bertentangan dengan UUD"], ans:1, explain:"UU No. 5 Tahun 1986 jo. UU No. 51 Tahun 2009: PTUN berwenang mengadili sengketa TUN akibat KTUN yang konkret, individual, dan final." },
+        { n:64, text:"Fungsi intelijen Kejaksaan diatur dalam UU No. 16 Tahun 2004 yang mencakup?", opts:["Penyadapan komunikasi masyarakat umum","Pengumpulan bahan keterangan untuk kepentingan penuntutan dan ketertiban umum","Operasi militer bersama TNI","Penangkapan tanpa surat perintah","Pengawasan media massa"], ans:1, explain:"Intelijen Kejaksaan berfungsi mendukung tugas penuntutan dan menjaga ketertiban/ketentraman umum, bukan operasi intelijen keamanan negara seperti BIN." },
+        { n:65, text:"Produk intelijen yang dihasilkan dari kegiatan penyelidikan intelijen Kejaksaan disebut?", opts:["Laporan Kejadian (LK)","Nota Dinas","Perkiraan Keadaan Intelijen (Kirka)","Berita Acara Pemeriksaan","Surat Perintah Dimulainya Penyidikan (SPDP)"], ans:2, explain:"Kirka (Perkiraan Keadaan Intelijen) adalah produk analisis intelijen yang menggambarkan situasi dan proyeksi ancaman/risiko." },
+        { n:66, text:"Pemulihan aset (asset recovery) dalam konteks tindak pidana korupsi dapat dilakukan melalui jalur?", opts:["Pidana saja melalui uang pengganti","Pidana (uang pengganti, perampasan) dan perdata (gugatan ganti rugi oleh JPN)","Perdata saja melalui gugatan warga negara","Administrasi melalui BPK","Arbitrase internasional"], ans:1, explain:"Pemulihan aset dapat ditempuh melalui mekanisme pidana (Pasal 18 UU Tipikor) maupun jalur perdata oleh JPN." },
+        { n:67, text:"Uang pengganti dalam perkara tipikor yang tidak dibayar oleh terpidana dalam waktu 1 bulan setelah putusan berkekuatan hukum tetap, maka?", opts:["Kewajiban gugur dengan sendirinya","Harta bendanya disita dan dilelang; jika tidak mencukupi diganti pidana penjara","Dibebankan kepada ahli waris","Ditangguhkan sampai terpidana bebas","Menjadi tanggung jawab instansi tempat terpidana bekerja"], ans:1, explain:"Pasal 18 ayat (2) dan (3) UU Tipikor: harta benda disita dan dilelang; subsidair pidana penjara yang lamanya ditentukan putusan dan tidak melebihi ancaman maksimum." },
+        { n:68, text:"Pengawasan internal di lingkungan Kejaksaan dilaksanakan oleh?", opts:["Komisi Kejaksaan","Jaksa Agung Muda Pengawasan (JAM-Was)","Inspektorat Jenderal Kemenkumham","Ombudsman RI","BPKP"], ans:1, explain:"JAM-Was (Jaksa Agung Muda Bidang Pengawasan) menjalankan fungsi pengawasan internal atas kinerja dan perilaku jaksa serta pegawai Kejaksaan." },
+        { n:69, text:"Komisi Kejaksaan RI memiliki fungsi utama?", opts:["Mengangkat dan memberhentikan jaksa","Pengawasan eksternal atas perilaku jaksa dan pegawai Kejaksaan serta memberikan rekomendasi kepada Jaksa Agung","Mengadili pelanggaran etik jaksa","Menerima pengaduan masyarakat tentang pelayanan publik","Menentukan anggaran Kejaksaan"], ans:1, explain:"Perpres No. 18 Tahun 2011: Komisi Kejaksaan melakukan pengawasan eksternal dan dapat memberikan rekomendasi kepada Jaksa Agung, namun tidak memiliki kewenangan eksekutif langsung." },
+        { n:70, text:"Pembinaan karier jaksa di lingkungan Kejaksaan RI didasarkan pada prinsip?", opts:["Senioritas semata","Kompetensi, integritas, dan kebutuhan organisasi","Kedekatan personal dengan pimpinan","Latar belakang pendidikan formal saja","Pilihan pribadi jaksa yang bersangkutan"], ans:1, explain:"Sistem manajemen ASN dan regulasi internal Kejaksaan menekankan merit system: kompetensi + integritas + kebutuhan organisasi sebagai dasar pembinaan karier." },
+        { n:71, text:"Jaksa yang melanggar kode etik profesi dapat dikenai sanksi berdasarkan?", opts:["KUHP saja","Peraturan Jaksa Agung tentang Kode Perilaku Jaksa dan PP tentang Disiplin PNS","UU Peradilan Umum","Putusan Komisi Kejaksaan yang bersifat final","Keputusan Menteri Hukum dan HAM"], ans:1, explain:"Penegakan etik jaksa berlandaskan Peraturan Jaksa Agung (kode perilaku) dan PP No. 94 Tahun 2021 tentang Disiplin PNS secara bersamaan." },
+        { n:72, text:"Lembaga pendidikan dan pelatihan resmi di lingkungan Kejaksaan RI adalah?", opts:["BPSDM Kemenkumham","Badan Diklat Kejaksaan RI (Badiklat)","Pusdiklat BKN","Lembaga Administrasi Negara (LAN)","Sekolah Tinggi Ilmu Hukum Kejaksaan"], ans:1, explain:"Badan Pendidikan dan Pelatihan Kejaksaan RI (Badiklat Kejaksaan) adalah unit pelaksana diklat resmi di lingkungan Kejaksaan." },
+        { n:73, text:"Diklat yang wajib diikuti oleh calon jaksa sebelum diangkat menjadi jaksa penuh adalah?", opts:["Diklat Prajabatan CPNS","Pendidikan dan Pelatihan Pembentukan Jaksa (PPPJ)","Diklat Kepemimpinan Tingkat IV","Diklat Fungsional Auditor","Diklat Teknis Penuntutan Umum"], ans:1, explain:"PPPJ adalah pendidikan pembentukan wajib bagi calon jaksa sebagai syarat pengangkatan menjadi jaksa." },
+      ]
+    },
+    {
+      id: "C5", icon: "🎯",
+      title: "Cluster 5: SJT Avanzado — Level Administrator",
+      sub: "Situational Judgment Test · 2 soal dengan bobot nilai berjenjang",
+      questions: [
+        {
+          n:74,
+          text:"SKENARIO — MENGELOLA PERUBAHAN\n\nAnda baru saja diangkat menjadi Administrator di Kejaksaan Tinggi. Anda mendapati bahwa sistem pelaporan berbasis digital yang baru diluncurkan oleh Pusat ditolak secara pasif oleh mayoritas Jaksa senior di lingkungan Anda karena dianggap rumit dan menambah beban kerja. Di sisi lain, target migrasi data 100% harus selesai dalam dua bulan. Tindakan Anda?",
+          opts:[
+            "Melaporkan penolakan para senior tersebut kepada JAM-Pembinaan agar mereka diberikan sanksi disiplin atau mutasi.",
+            "Mengadakan forum dialog informal, mendengarkan kendala spesifik mereka, lalu membentuk tim asistensi khusus dari kalangan jaksa muda untuk mendampingi para senior secara intensif (peer-mentoring).",
+            "Menunda implementasi sistem baru di wilayah Anda dan meminta dispensasi waktu kepada Pusat sampai para pegawai siap.",
+            "Mewajibkan pengisian sistem baru melalui instruksi tertulis yang ketat dan memotong tunjangan kinerja bagi yang terlambat mengisi.",
+            "Mengambil alih pengisian sistem tersebut bersama staf sekretariat Anda agar target dua bulan terpenuhi tanpa konflik."
+          ],
+          ans:1,
+          sjt: true,
+          sjtTable: [
+            {skor:5, opsi:"B", analisis:"Menunjukkan kompetensi Agen Perubahan yang matang — menggunakan pendekatan empati, komunikasi interpersonal, dan solusi taktis (peer-mentoring) tanpa menciptakan polarisasi organisasi. Respons Administrator yang ideal."},
+            {skor:4, opsi:"D", analisis:"Tegas dan berorientasi hasil, namun kurang adaptif terhadap aspek psikologis manusia dalam proses perubahan. Sanksi finansial berisiko memicu resistensi yang lebih dalam."},
+            {skor:3, opsi:"E", analisis:"Menyelesaikan masalah target jangka pendek namun tidak membangun kapasitas SDM. Pengalihan tanggung jawab bukan solusi sistemik."},
+            {skor:2, opsi:"A", analisis:"Eskalasi prematur tanpa upaya dialog terlebih dahulu. Berpotensi merusak hubungan kerja dan iklim organisasi."},
+            {skor:1, opsi:"C", analisis:"Bentuk kegagalan nyata dalam mengelola perubahan. Menyerah pada status quo dan melanggar komitmen kepada Pusat."},
+          ],
+          explain:"Jawaban terbaik (skor 5): B — menggunakan pendekatan empati dan peer-mentoring. Lihat tabel bobot di atas."
+        },
+        {
+          n:75,
+          text:"SKENARIO — PEMULIHAN ASET & DATUN\n\nDalam sebuah perkara korupsi besar yang telah berkekuatan hukum tetap (inkracht), terpidana tidak mampu membayar uang pengganti kerugian negara sebesar Rp10 Miliar setelah lewat waktu 1 bulan. Hasil penelusuran aset (asset tracing) oleh Intelijen menemukan bahwa sebagian besar asetnya telah dialihkan atas nama pihak ketiga sebelum penyidikan dimulai. Sebagai pimpinan administrasi yang mengoordinasikan penuntutan dan eksekusi, langkah hukum apa yang Anda rekomendasikan?",
+          opts:[
+            "Langsung mengeksekusi pidana penjara pengganti (subsidair) tanpa perlu melakukan upaya pelacakan aset lebih lanjut karena sudah lewat 1 bulan.",
+            "Meminta Jaksa Pengacara Negara (JPN) untuk segera mengajukan gugatan keperdataan (gugatan actio pauliana) ke Pengadilan Negeri untuk membatalkan pengalihan aset kepada pihak ketiga tersebut.",
+            "Melaporkan masalah ini ke Komisi Kejaksaan untuk meminta petunjuk eksekusi yang ramah hak asasi manusia.",
+            "Melakukan penyitaan paksa terhadap aset pihak ketiga tersebut secara langsung tanpa melalui mekanisme sidang pengadilan.",
+            "Menunggu terpidana keluar dari penjara untuk kemudian menagihnya kembali secara personal."
+          ],
+          ans:1,
+          sjt: true,
+          sjtTable: [
+            {skor:5, opsi:"B", analisis:"Akurat secara teknis hukum. Jika aset beralih ke pihak ketiga dengan iktikad buruk (fraus creditorium), jalur gugatan actio pauliana oleh JPN adalah instrumen pemulihan aset paling komprehensif berdasarkan Pasal 18 UU Tipikor jo. KUHPerdata."},
+            {skor:3, opsi:"A", analisis:"Sesuai prosedur standar (Pasal 18 ayat 3 UU Tipikor), namun belum maksimal dalam mengupayakan pengembalian kerugian keuangan negara secara fisik. Subsidair adalah pilihan terakhir, bukan satu-satunya."},
+            {skor:2, opsi:"C", analisis:"Keliru dalam pemahaman fungsi Komisi Kejaksaan. Komisi Kejaksaan tidak berwenang memberikan petunjuk teknis eksekusi perkara."},
+            {skor:1, opsi:"D", analisis:"Melanggar hukum acara dan hak pihak ketiga. Penyitaan tanpa putusan pengadilan adalah tindakan sewenang-wenang yang dapat menimbulkan gugatan balik."},
+            {skor:1, opsi:"E", analisis:"Tidak ada dasar hukumnya dan bertentangan dengan kewajiban eksekusi putusan inkracht."},
+          ],
+          explain:"Jawaban terbaik (skor 5): B — gugatan actio pauliana melalui JPN. Lihat tabel bobot di atas."
+        },
+      ]
+    }
+  ]
+};
+
+// ── STATE ──
+let started = false;
+let finished = false;
+let timerInterval = null;
+let timeLeft = TOTAL_TIME;
+let answers = {}; // { qNum: chosenIndex }
+
+const LETTERS = ['A','B','C','D','E'];
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  data.clusters.forEach(cluster => {
+    const ch = document.createElement('div');
+    ch.className = 'cluster-heading';
+    ch.innerHTML = `
+      <div class="cluster-icon">${cluster.icon}</div>
+      <div>
+        <div class="cluster-title">${cluster.title}</div>
+        <div class="cluster-sub">${cluster.sub}</div>
+      </div>`;
+    container.appendChild(ch);
+
+    cluster.questions.forEach(q => {
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = `qcard-${q.n}`;
+
+      const qText = q.text.replace(/\n/g, '<br>');
+
+      let optsHtml = q.opts.map((opt, i) => `
+        <label class="opt-label" id="opt-${q.n}-${i}">
+          <input type="radio" name="q${q.n}" value="${i}" onchange="selectAnswer(${q.n}, ${i})">
+          <span class="opt-letter">${LETTERS[i]}</span>
+          <span class="opt-text">${opt}</span>
+        </label>`).join('');
+
+      let explainContent = '';
+      if (q.sjt && q.sjtTable) {
+        const rows = q.sjtTable.map(r => `
+          <tr>
+            <td class="${r.skor>=5?'score-5':r.skor<=1?'score-1':''}">${r.skor}</td>
+            <td><strong>${r.opsi}</strong></td>
+            <td>${r.analisis}</td>
+          </tr>`).join('');
+        explainContent = `
+          <div class="explain-badge">📊 Bobot Nilai CACT</div>
+          <table class="sjt-table">
+            <tr><th>Skor</th><th>Opsi</th><th>Analisis</th></tr>
+            ${rows}
+          </table>`;
+      } else {
+        explainContent = `
+          <div class="explain-badge">💡 Pembahasan</div>
+          <div class="explain-text">${q.explain}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="q-top">
+          <span class="q-num">${q.n}</span>
+          <span class="q-text">${qText}</span>
+        </div>
+        <div class="q-options">${optsHtml}</div>
+        <div class="q-explain" id="explain-${q.n}">${explainContent}</div>`;
+
+      container.appendChild(card);
+    });
+  });
+}
+
+function selectAnswer(qNum, idx) {
+  if (!started || finished) return;
+  answers[qNum] = idx;
+  updateProgress();
+
+  // visual feedback: highlight selected
+  const allOpts = document.querySelectorAll(`[id^="opt-${qNum}-"]`);
+  allOpts.forEach(el => el.classList.remove('selected'));
+  document.getElementById(`opt-${qNum}-${idx}`).classList.add('selected');
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = (answered / 75) * 100;
+  document.getElementById('progress-bar-inner').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${answered} / 75 dijawab`;
+}
+
+function startQuiz() {
+  if (started) return;
+  started = true;
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-finish').disabled = false;
+  document.getElementById('progress-wrap').style.display = 'flex';
+
+  // enable inputs
+  document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = false);
+
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishQuiz(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  const el = document.getElementById('timer');
+  el.textContent = `${m}:${s}`;
+  if (timeLeft <= 60) el.classList.add('danger');
+  else el.classList.remove('danger');
+}
+
+function finishQuiz(auto = false) {
+  if (finished) return;
+  finished = true;
+  clearInterval(timerInterval);
+
+  document.getElementById('btn-finish').disabled = true;
+
+  // lock all inputs
+  document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = true);
+
+  // show answers + explanation for all questions
+  let correct = 0, wrong = 0, unanswered = 0;
+
+  data.clusters.forEach(cluster => {
+    cluster.questions.forEach(q => {
+      const card = document.getElementById(`qcard-${q.n}`);
+      card.classList.add('answered');
+
+      const chosen = answers[q.n];
+      if (chosen === undefined) {
+        unanswered++;
+      } else if (chosen === q.ans) {
+        correct++;
+      } else {
+        wrong++;
+      }
+
+      // mark options
+      q.opts.forEach((_, i) => {
+        const label = document.getElementById(`opt-${q.n}-${i}`);
+        if (i === q.ans) {
+          label.classList.add('correct-ans');
+        } else if (chosen !== undefined && i === chosen && chosen !== q.ans) {
+          label.classList.add('wrong-sel');
+        }
+        label.classList.remove('selected');
+      });
+
+      // show explanation
+      document.getElementById(`explain-${q.n}`).classList.add('show');
+    });
+  });
+
+  // result banner
+  const pct = Math.round((correct / 75) * 100);
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-unanswered').textContent = unanswered;
+  document.getElementById('res-pct').textContent = pct + '%';
+  const banner = document.getElementById('result-banner');
+  banner.classList.add('show');
+  banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (auto) {
+    document.getElementById('timer').textContent = '00:00';
+  }
+}
+
+function resetQuiz() {
+  clearInterval(timerInterval);
+  started = false; finished = false;
+  timeLeft = TOTAL_TIME;
+  answers = {};
+  document.getElementById('timer').textContent = '25:00';
+  document.getElementById('timer').classList.remove('danger');
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-finish').disabled = true;
+  document.getElementById('progress-wrap').style.display = 'none';
+  document.getElementById('result-banner').classList.remove('show');
+  buildQuiz();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── INIT ──
+buildQuiz();
+// disable all radios until started
+document.querySelectorAll('input[type=radio]').forEach(el => el.disabled = true);
+</script>
+</body>
+</html>
